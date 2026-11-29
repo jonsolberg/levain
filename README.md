@@ -6,9 +6,10 @@ Everything is bundled in `app/src/main/assets/index.html`. The only network use 
 <p align="center">
   <img src="docs/screenshot-dough.png" width="250" alt="Levain dough settings">
   <img src="docs/screenshot-ingredients.png" width="250" alt="Levain ingredient list and baker's percentages">
-  <img src="docs/screenshot-dark.png" width="250" alt="Levain in dark mode">
+  <img src="docs/screenshot-baking.png" width="250" alt="Levain baking mode with a step timer, in dark mode">
 </p>
 
+- Five tabs with a bottom bar: Dough, Ingredients, Method (steps and notes), Recipes and More (tips, guides, support)
 - Breads: sourdough, focaccia (olive oil), pizza (olive oil), enriched (butter, eggs, sugar)
 - Start from dough weight or flour weight, any number of loaves
 - Hydration, starter, starter hydration, salt and oil
