@@ -32,8 +32,9 @@ header h1 small{display:block;font-size:11px;color:var(--muted);font-weight:400}
 .tstart.again{background:transparent;color:var(--crust);border:2px solid var(--crust)}
 .trun{display:inline-flex;align-items:center;gap:10px;margin-top:8px;padding:4px 4px 4px 14px;border:2px solid var(--crust);border-radius:22px}
 .trun .tt{font-size:20px}
-#nextBar{position:fixed;left:12px;right:12px;bottom:16px;z-index:26;max-width:616px;margin:0 auto;background:var(--text);color:var(--bg);border-radius:12px;padding:12px 12px 12px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px #0005;transform:translateY(150%);transition:transform .25s}
-#nextBar.show{transform:none}
+#nextBar{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:26;max-width:616px;margin:0 auto;background:var(--text);color:var(--bg);border-radius:12px;padding:12px 12px 12px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px #0005;transform:translateY(30px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .25s,opacity .25s,visibility 0s .25s}
+#nextBar.show{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .25s,opacity .25s}
+body.kitchen #nextBar{bottom:calc(16px + env(safe-area-inset-bottom))}
 #nextBar .nt{flex:1;font-size:15px;line-height:1.3}
 #nextBar .nt small{display:block;opacity:.7;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
 #nextBar .tstart{margin:0}
@@ -50,6 +51,18 @@ header h1 small{display:block;font-size:11px;color:var(--muted);font-weight:400}
 .srow .tl{flex:1}
 .srow .tstart{margin:0;padding:6px 12px;font-size:14px}
 main{padding:12px;max-width:640px;margin:0 auto}
+body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+.tab{display:none}
+.tab.on{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-width:0;border:0;background:none;color:var(--muted);padding:7px 0 9px;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit}
+nav button svg{width:23px;height:23px;padding:2px 10px;box-sizing:content-box;border-radius:14px}
+nav button.on{color:var(--accent);font-weight:650}
+nav button.on svg{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+nav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+body.kb nav{display:none}
+body.kb{padding-bottom:0}
+.card a{color:var(--accent)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow);border-top:3px solid var(--crust)}
 .card h2{font-size:19px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
 .card h2 .sp{flex:1}
@@ -133,7 +146,7 @@ details b{color:var(--text)}
 #kitchen .kt{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 #kitchen .kt .sp{flex:1}
 .timer{font-variant-numeric:tabular-nums;font-size:13px;color:var(--crust)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
 #toast.show{opacity:1}
 dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;width:min(92vw,420px)}
 dialog::backdrop{background:#0008}
@@ -149,7 +162,7 @@ dialog::backdrop{background:#0008}
 </header>
 <div id="timerBar"></div>
 <main>
-
+<div class="tab" data-tab="dough">
 <section class="card">
   <h2><span data-t="calculator">Bread Calculator</span><span class="sp"></span>
     <button class="btn sm" id="resetBtn" data-t="reset">Reset</button>
@@ -191,18 +204,19 @@ dialog::backdrop{background:#0008}
     <button class="lnk" style="flex:1" id="copyBlend" data-t="copyBlend">Copy Dough Blend</button>
   </div>
 </section>
+</div>
 
+<div class="tab" data-tab="ingredients">
 <section class="card">
   <h2><span data-t="ingredients">Ingredients</span></h2>
   <div class="summ" id="summ"></div>
   <div id="results"></div>
   <button class="btn p" style="width:100%;margin-top:14px" id="kitchenBtn" data-t="enterKitchen">Enter Kitchen Mode</button>
 </section>
+</div>
 
-<section class="card">
-  <h2><span data-t="notes">Recipe Notes &amp; Tips</span></h2>
-  <textarea id="notes" data-tp="notesPh"></textarea>
-</section>
+<div class="tab" data-tab="method">
+
 
 <section class="card steps">
   <h2><span data-t="steps">Recipe Steps</span> <span id="stepCount" style="color:var(--muted);font-weight:400"></span></h2>
@@ -210,6 +224,14 @@ dialog::backdrop{background:#0008}
   <div class="row2"><button class="btn" style="flex:1" id="defaultSteps" data-t="defaultSteps">Use template</button>
     <button class="btn p" style="flex:1" id="addStep" data-t="addStep">Add Step</button></div>
 </section>
+<section class="card">
+  <h2><span data-t="notes">Recipe Notes &amp; Tips</span></h2>
+  <textarea id="notes" data-tp="notesPh"></textarea>
+</section>
+<button class="btn p" style="width:100%;margin-bottom:14px" id="kitchenBtn2" data-t="enterKitchen">Start baking</button>
+</div>
+
+<div class="tab" data-tab="recipes">
 
 <section class="card saved">
   <h2><span data-t="saved">Saved Recipes</span><span class="sp"></span>
@@ -217,6 +239,9 @@ dialog::backdrop{background:#0008}
   <div id="savedList"></div>
 </section>
 
+</div>
+
+<div class="tab" data-tab="more">
 <section class="card tips">
   <h2><span data-t="quickTips">Quick Tips</span></h2>
   <p data-t="tip1">New to sourdough? Start around 65% hydration.</p>
@@ -235,7 +260,9 @@ dialog::backdrop{background:#0008}
   <p class="about" style="margin-top:14px;font-size:.85em;opacity:.75;text-align:center"><span data-t="aboutC">© 2026 Jon Solberg · free software under GPL v3</span><br>
   <a href="https://github.com/jonsolberg/levain" data-t="aboutSrc">Source and help on GitHub</a> · <a href="https://jonsolberg.se:8080/">jonsolberg.se</a></p>
 </section>
+</div>
 </main>
+<nav id="nav"></nav>
 
 <div id="kitchen"></div>
 <div id="toast"></div>
@@ -255,7 +282,7 @@ dialog::backdrop{background:#0008}
 /* ---------- i18n ---------- */
 const SV = (navigator.language||'').toLowerCase().startsWith('sv');
 const T = {
- en:{aboutC:"© 2026 Jon Solberg · free software under GPL v3",aboutSrc:"Source and help on GitHub",supportH:"Support",beerT:"Levain is free and has no ads. If it helps your baking, you can support me.",beer:"Support me on Ko-fi",appName:"Levain",tagline:"",calculator:"Dough",reset:"Reset",share:"Share",
+ en:{nav_dough:"Dough",nav_ingredients:"Ingredients",nav_method:"Method",nav_recipes:"Recipes",nav_more:"More",aboutC:"© 2026 Jon Solberg · free software under GPL v3",aboutSrc:"Source and help on GitHub",supportH:"Support",beerT:"Levain is free and has no ads. If it helps your baking, you can support me.",beer:"Support me on Ko-fi",appName:"Levain",tagline:"",calculator:"Dough",reset:"Reset",share:"Share",
   breadStyle:"Bread",calcMode:"Start from",modeDough:"Dough weight",modeFlour:"Flour weight",
   weightDough:"Dough per loaf",weightFlour:"Flour per loaf, incl. starter",
   loaves:"Number of loaves",perLoaf:n=>`1 loaf = ${n} total`,
@@ -294,7 +321,7 @@ const T = {
    ["Sourdough Terminology",`<ul><li><b>Starter / levain</b> – the culture of wild yeast and bacteria that raises the bread.</li><li><b>Starter hydration</b> – water as a % of the flour in the starter. 100% means equal weights.</li><li><b>Autolyse</b> – resting flour and water before adding starter and salt.</li><li><b>Bulk fermentation</b> – the first rise of the whole dough.</li><li><b>Stretch &amp; fold</b> – gentle strengthening by pulling the dough up and over itself.</li><li><b>Banneton</b> – proofing basket.</li><li><b>Oven spring</b> – the rapid rise in the first minutes of baking.</li><li><b>Crumb</b> – the inside structure of the loaf.</li></ul>`],
    ["Basic Timeline",`<ul><li><b>Morning:</b> feed the starter.</li><li><b>Noon:</b> autolyse, then mix in starter and salt.</li><li><b>Afternoon:</b> bulk fermentation with folds, 3–6 h depending on temperature.</li><li><b>Evening:</b> shape and put in the fridge.</li><li><b>Next morning:</b> bake straight from the fridge.</li></ul><p>Warmer dough (26 °C) ferments much faster than cool dough (21 °C). Watch the dough, not the clock.</p>`]
   ]},
- sv:{aboutC:"© 2026 Jon Solberg · fri programvara under GPL v3",aboutSrc:"Källkod och hjälp på GitHub",supportH:"Stöd appen",beerT:"Levain är gratis och reklamfri. Om den hjälper ditt bakande får du gärna stödja mig.",beer:"Stöd mig via Ko-fi",appName:"Levain",tagline:"",calculator:"Deg",reset:"Återställ",share:"Dela",
+ sv:{nav_dough:"Deg",nav_ingredients:"Ingredienser",nav_method:"Gör så här",nav_recipes:"Recept",nav_more:"Mer",aboutC:"© 2026 Jon Solberg · fri programvara under GPL v3",aboutSrc:"Källkod och hjälp på GitHub",supportH:"Stöd appen",beerT:"Levain är gratis och reklamfri. Om den hjälper ditt bakande får du gärna stödja mig.",beer:"Stöd mig via Ko-fi",appName:"Levain",tagline:"",calculator:"Deg",reset:"Återställ",share:"Dela",
   breadStyle:"Bröd",calcMode:"Utgå från",modeDough:"Degvikt",modeFlour:"Mjölvikt",
   weightDough:"Deg per bröd",weightFlour:"Mjöl per bröd, inkl. surdeg",
   loaves:"Antal bröd",perLoaf:n=>`1 bröd = ${n} totalt`,
@@ -577,7 +604,7 @@ function share(){
 
 /* ---------- kitchen mode ---------- */
 function openKitchen(){
-  tmLoad();const r=calc(), k=$('kitchen');k.innerHTML='';k.classList.add('show');history.pushState({k:1},'');tmRender();
+  tmLoad();const r=calc(), k=$('kitchen');k.innerHTML='';k.classList.add('show');history.pushState({k:1},'');document.body.classList.add('kitchen');tmRender();
   setAwake(true,true);
   k.append(el('div',{className:'kt'},el('h2',{textContent:L.kitchen}),el('span',{className:'sp'}),el('button',{className:'btn',textContent:L.exit,on:{click:()=>history.back()}})));
   k.append(el('div',{id:'kring'}),el('div',{className:'hint',textContent:`${L[S.style]} · ${fmtW(r.total)} · ${L.check}`}));
@@ -711,7 +738,7 @@ setInterval(()=>{
 },1000);
 window.onTimersChanged=()=>{tmLoad();tmRender()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tmLoad();tmRender()}});
-function closeKitchen(){$('kitchen').classList.remove('show');$('nextBar').classList.remove('show');setAwake(prefs.awake,true);tmRender()}
+function closeKitchen(){$('kitchen').classList.remove('show');document.body.classList.remove('kitchen');$('nextBar').classList.remove('show');setAwake(prefs.awake,true);tmRender()}
 window.addEventListener('popstate',()=>{if($('kitchen').classList.contains('show'))closeKitchen()});
 
 /* ---------- prefs ---------- */
@@ -729,6 +756,7 @@ window.onSystemTheme=d=>{systemDark=!!d;applyPrefs()};
 try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{if(!(native&&native.isSystemDark)){systemDark=e.matches;applyPrefs()}})}catch(e){}
 function applyPrefs(){
   document.body.classList.toggle('dark',isDark());
+  document.documentElement.style.background=isDark()?'#1a1714':'';
   $('themeBtn').innerHTML=THEME_ICON[prefs.theme];$('themeBtn').setAttribute('aria-label',L.themeNames[prefs.theme]);
   $('awakeBtn').classList.toggle('on',prefs.awake);
   if(native&&native.setDark)native.setDark(isDark());
@@ -736,7 +764,29 @@ function applyPrefs(){
 }
 
 /* ---------- wiring ---------- */
-function renderAll(){applyI18n();renderSeg();renderWeight();renderSliders();renderBlend('doughBlend','doughBlend','doughTot');renderBlend('starterBlend','starterBlend','starterTot');renderResults();renderSteps();$('notes').value=S.notes;renderSaved()}
+/* ---------- tabs (bottom bar, like Plektrum) ---------- */
+const TABS=['dough','ingredients','method','recipes','more'];
+const TAB_ICON={
+ dough:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18c0 5-4 9-9 9s-9-4-9-9z"/><path d="M7 11c0-3 2.2-5 5-5s5 2 5 5"/></svg>',
+ ingredients:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>',
+ method:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>',
+ recipes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>',
+ more:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>'};
+let curTab=TABS.includes(prefs.tab)?prefs.tab:'dough';const tabScroll={};
+function renderNav(){
+  $('nav').innerHTML='';
+  for(const k of TABS){const b=el('button',{className:curTab===k?'on':'','data-tab':k,on:{click:()=>showTab(k)}});b.innerHTML=TAB_ICON[k];b.append(el('span',{textContent:L['nav_'+k]}));$('nav').append(b)}
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===curTab));
+}
+function showTab(k){
+  if(k===curTab){window.scrollTo({top:0,behavior:'smooth'});return}
+  tabScroll[curTab]=window.scrollY;curTab=k;prefs.tab=k;store('sd_prefs',prefs);
+  renderNav();window.scrollTo(0,tabScroll[k]||0);
+}
+/* hide the tab bar while the keyboard is up */
+document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea,select'))document.body.classList.add('kb')});
+document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches('input,textarea,select'))document.body.classList.remove('kb')},50));
+function renderAll(){applyI18n();renderNav();renderSeg();renderWeight();renderSliders();renderBlend('doughBlend','doughBlend','doughTot');renderBlend('starterBlend','starterBlend','starterTot');renderResults();renderSteps();$('notes').value=S.notes;renderSaved()}
 $('weight').addEventListener('input',e=>{const g=fromUnit(e.target.value);if(S.mode==='dough')S.weight=g;else S.flourWeight=g;renderResults()});
 $('loaves').addEventListener('input',e=>{S.loaves=Math.max(1,Math.round(num(e.target.value))||1);renderResults()});
 $('butter').addEventListener('input',e=>{S.butter=fromUnit(e.target.value);renderResults()});
@@ -749,6 +799,7 @@ $('copyBlend').onclick=()=>{S.starterBlend=JSON.parse(JSON.stringify(S.doughBlen
 $('resetBtn').onclick=async()=>{if(await ask(L.resetQ)){const keep={notes:S.notes,steps:S.steps};S=Object.assign(freshState(S.style),keep);renderAll()}};
 $('shareBtn').onclick=share;
 $('kitchenBtn').onclick=openKitchen;
+$('kitchenBtn2').onclick=openKitchen;
 $('timerBtn').onclick=openTimerDialog;
 $('tdlg').addEventListener('click',e=>{if(e.target===$('tdlg'))$('tdlg').close()});
 $('addStep').onclick=()=>{S.steps.push({t:'',d:'',m:0});renderSteps();persist();const ins=$('stepList').querySelectorAll('input[type=text]');ins[ins.length-1]?.focus()};
