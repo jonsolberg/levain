@@ -10,7 +10,11 @@ import android.os.Build;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsAnimation;
 import android.view.WindowInsetsController;
+import android.widget.FrameLayout;
+import java.util.List;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -25,13 +29,24 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
 
     private WebView web;
+    private FrameLayout root;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.bg));
-        setContentView(web);
+        // Behave like an app rather than a page: no scrollbars, no overscroll stretch of the
+        // whole screen (the content scrolls inside the page), no zoom.
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        root = new FrameLayout(this);
+        barsBg.set(getColor(systemDark() ? R.color.bg_dark : R.color.bg_light), getColor(systemDark() ? R.color.card_dark : R.color.card_light));
+        root.setBackground(barsBg);
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        fitSystemBars();
         if (savedInstanceState == null) UpdateChecker.start(this);
 
         WebSettings s = web.getSettings();
@@ -40,6 +55,9 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setBlockNetworkLoads(true);          // belt and braces: never touch the network
         s.setTextZoom(100);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -70,6 +88,74 @@ public class MainActivity extends Activity {
         super.onResume();
         // Timers may have been cancelled or rung from the notification while we were away.
         web.evaluateJavascript("window.onTimersChanged&&onTimersChanged()", null);
+    }
+
+    /**
+     * Android 15 draws apps edge to edge and no longer resizes them for the keyboard. Keep the
+     * page between the status bar and the navigation bar, and above the keyboard, so the tab bar
+     * sits where a native one would - and follow the keyboard as it slides, instead of jumping.
+     */
+    private int barsBottom, imeBottom;
+    /** Page colour behind the status bar, tab-bar colour behind the gesture bar. */
+    private final BarsBackground barsBg = new BarsBackground();
+
+    private static class BarsBackground extends android.graphics.drawable.Drawable {
+        final android.graphics.Paint top = new android.graphics.Paint(), bottom = new android.graphics.Paint();
+        int bottomHeight;
+        void set(int topColor, int bottomColor){ top.setColor(topColor); bottom.setColor(bottomColor); invalidateSelf(); }
+        @Override public void draw(android.graphics.Canvas c){
+            android.graphics.Rect b = getBounds();
+            c.drawRect(b, top);
+            if (bottomHeight > 0) c.drawRect(b.left, b.bottom - bottomHeight, b.right, b.bottom, bottom);
+        }
+        @Override public void setAlpha(int a){}
+        @Override public void setColorFilter(android.graphics.ColorFilter f){}
+        @Override public int getOpacity(){ return android.graphics.PixelFormat.OPAQUE; }
+    }
+
+    private void padBottom(int px){
+        root.setPadding(root.getPaddingLeft(), root.getPaddingTop(), root.getPaddingRight(), px);
+        barsBg.bottomHeight = px; barsBg.invalidateSelf();
+    }
+    private boolean imeAnimating;
+
+    private void fitSystemBars() {
+        if (Build.VERSION.SDK_INT < 30) {
+            root.setFitsSystemWindows(true);   // older Android: adjustResize does the keyboard
+            return;
+        }
+        fitInsets();
+    }
+
+    @android.annotation.TargetApi(30)
+    private void fitInsets() {
+        getWindow().setDecorFitsSystemWindows(false);
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            barsBottom = bars.bottom;
+            if (!imeAnimating) imeBottom = insets.getInsets(WindowInsets.Type.ime()).bottom;
+            v.setPadding(bars.left, bars.top, bars.right, v.getPaddingBottom());
+            padBottom(Math.max(barsBottom, imeBottom));
+            return WindowInsets.CONSUMED;
+        });
+        root.setWindowInsetsAnimationCallback(new WindowInsetsAnimation.Callback(WindowInsetsAnimation.Callback.DISPATCH_MODE_STOP) {
+            @Override
+            public void onPrepare(WindowInsetsAnimation animation) {
+                if ((animation.getTypeMask() & WindowInsets.Type.ime()) != 0) imeAnimating = true;
+            }
+
+            @Override
+            public WindowInsets onProgress(WindowInsets insets, List<WindowInsetsAnimation> running) {
+                imeBottom = insets.getInsets(WindowInsets.Type.ime()).bottom;
+                padBottom(Math.max(barsBottom, imeBottom));
+                return insets;
+            }
+
+            @Override
+            public void onEnd(WindowInsetsAnimation animation) {
+                if ((animation.getTypeMask() & WindowInsets.Type.ime()) != 0) { imeAnimating = false; root.requestApplyInsets(); }
+            }
+        });
     }
 
     private void askNotificationPermission() {
@@ -114,6 +200,8 @@ public class MainActivity extends Activity {
         int color = getColor(dark ? R.color.bg_dark : R.color.bg_light);
         getWindow().setStatusBarColor(color);
         getWindow().setNavigationBarColor(color);
+        getWindow().getDecorView().setBackgroundColor(color);
+        barsBg.set(color, getColor(dark ? R.color.card_dark : R.color.card_light));
         web.setBackgroundColor(color);
         WindowInsetsController c = getWindow().getInsetsController();
         if (c != null) {
@@ -129,6 +217,12 @@ public class MainActivity extends Activity {
 
     /** Called from JavaScript as window.Android.* */
     private class Bridge {
+        /** A light tick, like native tabs and switches. */
+        @JavascriptInterface
+        public void tick() {
+            runOnUiThread(() -> web.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK));
+        }
+
         @JavascriptInterface
         public void share(String text, String title) {
             runOnUiThread(() -> {

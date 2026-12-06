@@ -4,6 +4,8 @@
     <color name="bg">#FFF3EFE6</color>
     <color name="bg_light">#FFF3EFE6</color>
     <color name="bg_dark">#FF1A1714</color>
+    <color name="card_light">#FFFFFDF8</color>
+    <color name="card_dark">#FF24201B</color>
     <color name="accent">#FF5F7F52</color>
     <color name="icon_bg">#FFA8662D</color>
     <color name="text">#FF2B2620</color>
