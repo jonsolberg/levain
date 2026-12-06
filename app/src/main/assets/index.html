@@ -60,8 +60,7 @@ nav button svg{width:23px;height:23px;padding:2px 10px;box-sizing:content-box;bo
 nav button.on{color:var(--accent);font-weight:650}
 nav button.on svg{background:color-mix(in srgb,var(--accent) 18%,transparent)}
 nav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-body.kb nav{display:none}
-body.kb{padding-bottom:0}
+html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .card a{color:var(--accent)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow);border-top:3px solid var(--crust)}
 .card h2{font-size:19px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
@@ -783,9 +782,8 @@ function showTab(k){
   tabScroll[curTab]=window.scrollY;curTab=k;prefs.tab=k;store('sd_prefs',prefs);
   renderNav();window.scrollTo(0,tabScroll[k]||0);
 }
-/* hide the tab bar while the keyboard is up */
-document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea,select'))document.body.classList.add('kb')});
-document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches('input,textarea,select'))document.body.classList.remove('kb')},50));
+/* the tab bar stays visible while typing; keep the field being edited above it once the keyboard is up */
+document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea,select'))setTimeout(()=>{if(document.activeElement===e.target)e.target.scrollIntoView({block:'nearest'})},350)});
 function renderAll(){applyI18n();renderNav();renderSeg();renderWeight();renderSliders();renderBlend('doughBlend','doughBlend','doughTot');renderBlend('starterBlend','starterBlend','starterTot');renderResults();renderSteps();$('notes').value=S.notes;renderSaved()}
 $('weight').addEventListener('input',e=>{const g=fromUnit(e.target.value);if(S.mode==='dough')S.weight=g;else S.flourWeight=g;renderResults()});
 $('loaves').addEventListener('input',e=>{S.loaves=Math.max(1,Math.round(num(e.target.value))||1);renderResults()});
