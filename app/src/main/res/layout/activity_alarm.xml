@@ -23,7 +23,7 @@
         android:gravity="center"
         android:text="@string/ready_title"
         android:textColor="@color/text"
-        android:textSize="32sp"
+        android:textSize="32sp" />
 
     <TextView
         android:id="@+id/alarmLabel"
