@@ -96,50 +96,58 @@ class TimersView extends WatchUi.View {
         dc.setColor(Theme.bg, Theme.bg);
         dc.clear();
         var t = Theme.top(h);
-        var cv = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
-
-        dc.setColor(Theme.accent, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, (t > 0) ? h * t : h * 0.12, Graphics.FONT_XTINY,
-            WatchUi.loadResource(Rez.Strings.AppName), Graphics.TEXT_JUSTIFY_CENTER);
+        var small = [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY];
+        var big = [Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY];
 
         var l = Steps.list;
         if (l.size() == 0) {
-            dc.setColor(Theme.fg, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(w / 2, h * 0.45, Graphics.FONT_SMALL, WatchUi.loadResource(Rez.Strings.NoTimers), cv);
-            dc.setColor(Theme.dim, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(w / 2, h * 0.6, Graphics.FONT_XTINY,
-                WatchUi.loadResource(Steps.heard ? Rez.Strings.NoTimersHint : Rez.Strings.Waiting), cv);
+            if (t == 0) {
+                Theme.fitText(dc, h * 0.2, WatchUi.loadResource(Rez.Strings.AppName), small, Theme.accent);
+            }
+            Theme.fitText(dc, h * 0.48, WatchUi.loadResource(Rez.Strings.NoTimers), big, Theme.fg);
+            Theme.fitText(dc, h * 0.64,
+                WatchUi.loadResource(Steps.heard ? Rez.Strings.NoTimersHint : Rez.Strings.Waiting), small, Theme.dim);
             return;
         }
         var sel = selected();
         var now = Steps.now();
-
-        // the selected timer, big
-        var top = (t > 0) ? h * (t + 0.08) : h * 0.24;
-        dc.setColor(Theme.fg, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, top + h * 0.04, Graphics.FONT_SMALL, sel[1], cv);
         var left = sel[2] - now;
-        if (left <= 0) {
-            dc.setColor(Theme.accent, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(w / 2, top + h * 0.21, Graphics.FONT_LARGE, WatchUi.loadResource(Rez.Strings.Done), cv);
-        } else {
-            dc.drawText(w / 2, top + h * 0.21, Graphics.FONT_NUMBER_MEDIUM, Steps.clock(left), cv);
+        var nums = [Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM, Graphics.FONT_NUMBER_MILD];
+
+        if (t > 0) {
+            // Instinct: below the sub-screen there is room for the chosen timer only
+            Theme.fitText(dc, h * (t + 0.05), sel[1], small, Theme.fg);
+            if (left <= 0) {
+                Theme.fitText(dc, h * (t + 0.27), WatchUi.loadResource(Rez.Strings.Done), big, Theme.accent);
+            } else {
+                Theme.fitText(dc, h * (t + 0.27), Steps.clock(left), [Graphics.FONT_NUMBER_MEDIUM, Graphics.FONT_NUMBER_MILD], Theme.fg);
+            }
+            if (l.size() > 1) {
+                Theme.fitText(dc, h * 0.88, (index + 1).toString() + "/" + l.size().toString(), [Graphics.FONT_XTINY], Theme.dim);
+            }
+            return;
         }
 
-        // the others, small
-        var y = top + h * 0.38;
+        Theme.fitText(dc, h * 0.13, WatchUi.loadResource(Rez.Strings.AppName), small, Theme.accent);
+        Theme.fitText(dc, h * 0.28, sel[1], big, Theme.fg);
+        if (left <= 0) {
+            Theme.fitText(dc, h * 0.45, WatchUi.loadResource(Rez.Strings.Done), [Graphics.FONT_LARGE, Graphics.FONT_MEDIUM], Theme.accent);
+        } else {
+            Theme.fitText(dc, h * 0.45, Steps.clock(left), nums, Theme.fg);
+        }
+
+        // the next one or two, smaller
+        var y = h * 0.63;
         for (var k = 1; k < l.size() && k <= 2; k++) {
             var o = l[(index + k) % l.size()];
             var ol = o[2] - now;
             var txt = o[1] + "  " + (ol <= 0 ? WatchUi.loadResource(Rez.Strings.Done) : Steps.clock(ol));
-            dc.setColor(Theme.dim, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(w / 2, y, Graphics.FONT_XTINY, txt, cv);
-            y += h * 0.09;
+            Theme.fitText(dc, y, txt, small, Theme.dim);
+            y += h * 0.1;
         }
 
-        dc.setColor(Theme.green, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, h * 0.88, Graphics.FONT_XTINY,
-            WatchUi.loadResource(left <= 0 ? Rez.Strings.HintDismiss : Rez.Strings.HintStop), cv);
+        Theme.fitText(dc, h * 0.87,
+            WatchUi.loadResource(left <= 0 ? Rez.Strings.HintDismiss : Rez.Strings.HintStop), small, Theme.green);
     }
 }
 

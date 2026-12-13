@@ -4,7 +4,7 @@
     <string id="NoTimersHint">Start a step in Levain on the phone</string>
     <string id="Done">Done!</string>
     <string id="StopAsk">Stop this timer?</string>
-    <string id="HintStop">START: stop timer</string>
-    <string id="HintDismiss">START: OK</string>
+    <string id="HintStop">START = stop</string>
+    <string id="HintDismiss">START = OK</string>
     <string id="Waiting">Waiting for the phone</string>
 </strings>

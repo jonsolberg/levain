@@ -4,7 +4,7 @@
     <string id="NoTimersHint">Starta ett steg i Levain i telefonen</string>
     <string id="Done">Klar!</string>
     <string id="StopAsk">Stoppa timern?</string>
-    <string id="HintStop">START: stoppa timern</string>
-    <string id="HintDismiss">START: OK</string>
+    <string id="HintStop">START = stoppa</string>
+    <string id="HintDismiss">START = OK</string>
     <string id="Waiting">Väntar på telefonen</string>
 </strings>
