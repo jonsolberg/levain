@@ -37,6 +37,13 @@ module Steps {
         send({ "t" => "hello" });
     }
 
+    // Debug builds (simulator screenshots) never talk to a phone: the
+    // simulator would stop on a "no data connection" dialog.
+    (:debug)
+    function send(msg) {
+    }
+
+    (:release)
     function send(msg) {
         if (Communications has :transmit) {
             Communications.transmit(msg, null, new PhoneListener());

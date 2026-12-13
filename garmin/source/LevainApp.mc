@@ -28,10 +28,20 @@ class LevainApp extends Application.AppBase {
     function onStart(state) {
         Steps.load();
         Theme.apply();
+        seedDemo();
         if (Communications has :registerForPhoneAppMessages) {
             Communications.registerForPhoneAppMessages(method(:onPhone));
         }
         Steps.hello();
+    }
+
+    (:debug)
+    function seedDemo() as Void {
+        Demo.seed();
+    }
+
+    (:release)
+    function seedDemo() as Void {
     }
 
     function onStop(state) {
