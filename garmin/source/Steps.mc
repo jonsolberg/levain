@@ -82,7 +82,7 @@ module Steps {
         // until they are dismissed on the watch.
         for (var i = 0; i < list.size(); i++) {
             var o = list[i];
-            if (o[2] <= t0 && !has(next, o[0])) {
+            if (o[2] <= t0 && !inList(next, o[0])) {
                 next.add(o);
             }
         }
@@ -101,7 +101,7 @@ module Steps {
         return null;
     }
 
-    function has(l, id) {
+    function inList(l, id) {
         for (var i = 0; i < l.size(); i++) {
             if (l[i][0] == id) {
                 return true;
