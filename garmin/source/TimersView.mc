@@ -136,14 +136,12 @@ class TimersView extends WatchUi.View {
             Theme.fitText(dc, h * 0.45, Steps.clock(left), nums, Theme.fg);
         }
 
-        // the next one or two, smaller
-        var y = h * 0.63;
-        for (var k = 1; k < l.size() && k <= 2; k++) {
-            var o = l[(index + k) % l.size()];
+        // the next timer: name and time on their own lines, so both stay readable
+        if (l.size() > 1) {
+            var o = l[(index + 1) % l.size()];
             var ol = o[2] - now;
-            var txt = o[1] + "  " + (ol <= 0 ? WatchUi.loadResource(Rez.Strings.Done) : Steps.clock(ol));
-            Theme.fitText(dc, y, txt, small, Theme.dim);
-            y += h * 0.1;
+            Theme.fitText(dc, h * 0.63, o[1], small, Theme.dim);
+            Theme.fitText(dc, h * 0.73, ol <= 0 ? WatchUi.loadResource(Rez.Strings.Done) : Steps.clock(ol), small, Theme.dim);
         }
 
         Theme.fitText(dc, h * 0.87,
