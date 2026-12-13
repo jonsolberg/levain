@@ -13,8 +13,8 @@ android {
         applicationId = "se.jonsolberg.sourdough"
         minSdk = 26
         targetSdk = 35
-        versionCode = 12
-        versionName = "1.9"
+        versionCode = 13
+        versionName = "1.10"
     }
 
     signingConfigs {
@@ -40,4 +40,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    // Levain for Garmin: the step timers on the watch, through Garmin Connect
+    implementation("com.garmin.connectiq:ciq-companion-app-sdk:2.4.0@aar")
 }

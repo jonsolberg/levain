@@ -30,6 +30,7 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private FrameLayout root;
+    private Watch watch;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -81,6 +82,10 @@ public class MainActivity extends Activity {
         } else {
             web.loadUrl("file:///android_asset/index.html");
         }
+
+        // Levain for Garmin: only does anything when Garmin Connect is installed.
+        watch = new Watch(this, () -> web.evaluateJavascript("window.onTimersChanged&&onTimersChanged()", null));
+        watch.start();
     }
 
     @Override
@@ -88,6 +93,7 @@ public class MainActivity extends Activity {
         super.onResume();
         // Timers may have been cancelled or rung from the notification while we were away.
         web.evaluateJavascript("window.onTimersChanged&&onTimersChanged()", null);
+        if (watch != null) watch.sendTimers();
     }
 
     /**
@@ -192,6 +198,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (watch != null) watch.stop();
         web.destroy();
         super.onDestroy();
     }
@@ -256,12 +263,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public double startTimer(int id, String label, int seconds) {
             runOnUiThread(MainActivity.this::askNotificationPermission);
-            return Timers.start(MainActivity.this, id, label, seconds);
+            double endAt = Timers.start(MainActivity.this, id, label, seconds);
+            if (watch != null) watch.sendTimers();
+            return endAt;
         }
 
         @JavascriptInterface
         public void cancelTimer(int id) {
             Timers.cancel(MainActivity.this, id);
+            if (watch != null) watch.sendTimers();
         }
 
         /** Running timers as JSON: [{id, label, endAt}]. */
