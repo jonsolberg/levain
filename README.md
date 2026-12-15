@@ -34,7 +34,7 @@ To install the APK, allow your browser or file manager to *install unknown apps*
 
 The step timers on a Garmin watch (fenix, epix, Forerunner, Venu, Instinct …), in `garmin/`. Start a step in Levain on the phone and the watch shows every running timer with its countdown, buzzes and beeps when one runs out, and START stops a timer on both. The watch counts down on its own, so it keeps time when the phone is away; it buzzes while the app is open (the phone's alarm and notification still ring as before). Phone and watch talk directly through Garmin Connect – Levain still needs no internet for this.
 
-Download [Levain-fenix7.prg](https://github.com/jonsolberg/levain/releases/latest/download/Levain-fenix7.prg) and copy it to the watch's `GARMIN/APPS` folder over USB. The *Garmin* workflow builds it, plus `Levain.iq` for the Connect IQ Store, and needs the secrets `GARMIN_USERNAME`, `GARMIN_PASSWORD` and `CIQ_DEVELOPER_KEY_B64`.
+Get it from the [Connect IQ Store](https://apps.garmin.com/apps/fb896c5e-b6da-4b38-b473-9cf4e1e2f362). The *Garmin* workflow builds it, plus `Levain.iq` for the Connect IQ Store, and needs the secrets `GARMIN_USERNAME`, `GARMIN_PASSWORD` and `CIQ_DEVELOPER_KEY_B64`.
 
 ## Building
 Push to GitHub – the workflow builds the APK and publishes `Levain.apk` on the `apk` branch.
